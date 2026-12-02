@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diagrama de Componentes UML - Sistema de Gestión de Proyectos</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      margin: 0;
+      padding: 30px;
+    }
+    .header {
+      max-width: 1200px;
+      margin: 0 auto 20px auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    h1 {
+      font-size: 22px;
+      margin: 0;
+      color: #1e3a8a;
+    }
+    p {
+      margin: 5px 0 0 0;
+      font-size: 13px;
+      color: #64748b;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+    }
+    button {
+      background-color: #2563eb;
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 2px 4px rgba(37, 99, 235, 0.2);
+      transition: all 0.2s;
+    }
+    button:hover {
+      background-color: #1d4ed8;
+      box-shadow: 0 4px 6px rgba(37, 99, 235, 0.3);
+    }
+    button.secondary {
+      background-color: #10b981;
+    }
+    button.secondary:hover {
+      background-color: #059669;
+    }
+    button.dark {
+      background-color: #334155;
+    }
+    button.dark:hover {
+      background-color: #1e293b;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: white;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+      border: 1px solid #e2e8f0;
+      overflow-x: auto;
+      text-align: center;
+    }
+    #diagram {
+      min-width: 900px;
+      display: inline-block;
+    }
+    .toast {
+      position: fixed;
+      bottom: 25px;
+      right: 25px;
+      background: #0f172a;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      display: none;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+      z-index: 999;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div>
+      <h1>Diagrama de Componentes UML del Sistema</h1>
+      <p>Arquitectura de 3 Capas: Frontend (React + TypeScript), Backend (FastAPI en Docker) y Base de Datos (PostgreSQL 16)</p>
+    </div>
+    <div class="actions">
+      <button onclick="copiarAlPortapapeles()" class="secondary">
+        📋 Copiar Imagen al Portapapeles
+      </button>
+      <button onclick="descargarPNG()">
+        📥 Descargar como Imagen PNG
+      </button>
+      <button onclick="descargarSVG()" class="dark">
+        🎨 Descargar Vector SVG
+      </button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div id="diagram" class="mermaid">
+flowchart TD
+    classDef clientLayer fill:#EFF6FF,stroke:#3B82F6,stroke-width:2px,color:#1E3A8A;
+    classDef backendLayer fill:#F0FDF4,stroke:#22C55E,stroke-width:2px,color:#14532D;
+    classDef dbLayer fill:#FEF3C7,stroke:#F59E0B,stroke-width:2px,color:#78350F;
+    classDef engineComp fill:#F3E8FF,stroke:#9333EA,stroke-width:2px,color:#581C87;
+    classDef fileLayer fill:#F1F5F9,stroke:#64748B,stroke-width:2px,color:#0F172A;
+
+    subgraph Frontend["«Componente» Frontend Web (React 18 + TypeScript)"]
+        direction TB
+        
+        subgraph Views["Vistas y Paneles de Control"]
+            Gantt["«component»<br/><b>GanttChart</b><br/>(Carta Gantt Visual)"]
+            Stages["«component»<br/><b>StagesActivitiesView</b><br/>(EDT y Precedencias)"]
+            Resources["«component»<br/><b>ResourcesView</b><br/>(Recursos y Sobreasignación)"]
+            Milestones["«component»<br/><b>MilestonesView</b><br/>(Tablero de Hitos y HIT-06)"]
+            ChangeMgmt["«component»<br/><b>ChangeManagementView</b><br/>(Kanban y Matriz 3x3)"]
+            Dashboards["«component»<br/><b>Dashboards</b><br/>(Seguimiento y KPIs)"]
+            ExcelModalComp["«component»<br/><b>ExcelModal</b><br/>(Carga / Descarga)"]
+        end
+
+        subgraph ClientEngines["Motores de Cálculo en Cliente"]
+            GanttEngine["«component»<br/><b>ganttEngine</b><br/>• Cálculo Ruta Crítica (CPM)<br/>• Forward / Backward Pass<br/>• Detección Ciclos DFS"]:::engineComp
+            CostEngine["«component»<br/><b>costEngine</b><br/>• Cálculo de Costos<br/>• Alerta Sobreasignación >40h"]:::engineComp
+            KpiEngine["«component»<br/><b>kpiEngine</b><br/>• Evaluación 20 KPIs en vivo"]:::engineComp
+        end
+
+        ApiClient["«component»<br/><b>apiService (api.ts)</b><br/>• HTTP Client (Fetch)<br/>• Fallback Offline Auto"]
+        LocalStore["«component»<br/><b>storage.ts</b><br/>• localStorage Cache"]
+    end
+    class Frontend,Views clientLayer;
+
+    subgraph Backend["«Componente» Backend REST API (FastAPI + Python 3.12)"]
+        direction TB
+        
+        RouterProject["«component»<br/><b>ProjectRouter</b><br/>(/api/project)<br/>• GET, PUT, RESET"]
+        RouterExcel["«component»<br/><b>ExcelRouter</b><br/>(/api/excel)<br/>• Import, Export, Template"]
+        
+        ExcelService["«component»<br/><b>excel_service.py</b><br/>• Parser multi-hoja (.xlsx)<br/>• Generador openpyxl<br/>• Exportador CSV UTF-8"]:::engineComp
+        
+        PydanticSchemas["«component»<br/><b>schemas.py</b><br/>(Validación de Datos Pydantic)"]
+        ORMModels["«component»<br/><b>models.py & database.py</b><br/>(Capa ORM SQLAlchemy 2.0)"]
+    end
+    class Backend backendLayer;
+
+    subgraph Storage["«Componente» Persistencia de Datos"]
+        direction TB
+        PostgresDB[("«database»<br/><b>PostgreSQL 16</b><br/>(Docker: gestion_proyectos)<br/>Volumen persistente: pgdata")]:::dbLayer
+        SqliteDB[("«database»<br/><b>SQLite Fallback</b><br/>(gestion_proyectos.db)")]:::dbLayer
+    end
+
+    subgraph ExternalFiles["Documentos Externos"]
+        ExcelFile[("«file»<br/><b>Libro Excel (.xlsx)</b><br/>9 Hojas Estructuradas")]:::fileLayer
+        CsvFile[("«file»<br/><b>Archivo CSV (.csv)</b><br/>Actividades delimitadas")]:::fileLayer
+    end
+
+    Views --> GanttEngine
+    Views --> CostEngine
+    Views --> KpiEngine
+
+    Views --> ApiClient
+    Views -.->|Fallback Offline| LocalStore
+
+    ApiClient ===|«REST / JSON»<br/>HTTP:8000| RouterProject
+    ExcelModalComp ===|«Multipart / File Upload»<br/>HTTP:8000| RouterExcel
+
+    RouterProject --> PydanticSchemas
+    RouterProject --> ORMModels
+    RouterExcel --> ExcelService
+    ExcelService --> PydanticSchemas
+    ExcelService --> ORMModels
+
+    ORMModels ===|psycopg2 / Pool pre-ping| PostgresDB
+    ORMModels -.->|Failover automático| SqliteDB
+
+    ExcelModalComp -.->|Descarga / Carga| ExcelFile
+    ExcelModalComp -.->|Descarga / Carga| CsvFile
+    ExcelService <-->|Lectura y Escritura openpyxl| ExcelFile
+    ExcelService <-->|Generación con BOM UTF-8| CsvFile
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Mensaje</div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'default', flowchart: { useMaxWidth: false } });
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.innerText = msg;
+      toast.style.display = 'block';
+      setTimeout(() => { toast.style.display = 'none'; }, 3000);
+    }
+
+    function getSvgBlob() {
+      const svg = document.querySelector('.mermaid svg');
+      if (!svg) return null;
+      const serializer = new XMLSerializer();
+      const svgString = serializer.serializeToString(svg);
+      return new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+    }
+
+    function svgToCanvas(callback) {
+      const svg = document.querySelector('.mermaid svg');
+      if (!svg) return;
+      const svgBlob = getSvgBlob();
+      const URL = window.URL || window.webkitURL || window;
+      const blobURL = URL.createObjectURL(svgBlob);
+      const img = new Image();
+      
+      const bbox = svg.getBoundingClientRect();
+      const scale = 2; // Alta resolución
+      
+      img.onload = function() {
+        const canvas = document.createElement('canvas');
+        canvas.width = (bbox.width || 1100) * scale;
+        canvas.height = (bbox.height || 900) * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        callback(canvas);
+      };
+      img.src = blobURL;
+    }
+
+    function descargarPNG() {
+      svgToCanvas((canvas) => {
+        const link = document.createElement('a');
+        link.download = 'Diagrama_Componentes_UML.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('✅ Imagen PNG descargada correctamente');
+      });
+    }
+
+    function descargarSVG() {
+      const blob = getSvgBlob();
+      if (!blob) return;
+      const link = document.createElement('a');
+      link.download = 'Diagrama_Componentes_UML.svg';
+      link.href = URL.createObjectURL(blob);
+      link.click();
+      showToast('✅ Vector SVG descargado correctamente');
+    }
+
+    async function copiarAlPortapapeles() {
+      svgToCanvas((canvas) => {
+        canvas.toBlob(async (blob) => {
+          try {
+            await navigator.clipboard.write([
+              new ClipboardItem({ 'image/png': blob })
+            ]);
+            showToast('📋 ¡Imagen copiada al portapapeles! Ya puedes pegarla con Ctrl+V');
+          } catch (err) {
+            // Fallback: descarga directa si los permisos del navegador lo bloquean
+            descargarPNG();
+            showToast('Descargando imagen PNG...');
+          }
+        });
+      });
+    }
+  </script>
+</body>
+</html>
+
